@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafael Ziroldo | Desenvolvimento de Software e Infraestrutura de TI</title>
+<meta name="description" content="Rafael Ziroldo, estudante de Engenharia de Software, com experiência em suporte, hardware e redes. Aberto a estágio e vagas CLT em TI.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Rafael Ziroldo | Estágio e CLT em TI">
+<meta property="og:description" content="Estudante de Engenharia de Software com experiência em suporte, hardware e redes. Aberto a estágio e CLT.">
+<meta name="theme-color" content="#0d0c16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tomorrow:wght@200;300;400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Visual: azul-noite quase preto, um azul elétrico de destaque, tipografia fina e futurista,
+   linhas verticais finas cortando a página e rótulos técnicos com linhas guia. */
+:root{
+  --bg:#0d0c16;
+  --bg-2:#13121f;
+  --panel:rgba(30,29,46,.72);
+  --line:rgba(255,255,255,.07);
+  --line-2:rgba(255,255,255,.14);
+  --fg:#f1f0f7;
+  --dim:#8f8da6;
+  --faint:#55536b;
+  --blue:#2323ff;
+  --blue-2:#4b4bff;
+  --glow:rgba(35,35,255,.45);
+  --tech:"Tomorrow",system-ui,sans-serif;
+  --sans:"Montserrat",system-ui,sans-serif;
+  --side:clamp(56px,7vw,96px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--blue);color:#fff}
+:focus-visible{outline:1px solid var(--blue-2);outline-offset:4px}
+.cap{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+
+/* luz ambiente e grade de linhas verticais */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(50% 60% at 62% 30%,rgba(90,80,160,.16),transparent 70%),radial-gradient(40% 40% at 10% 100%,rgba(35,35,255,.08),transparent 70%)}
+.grade{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(var(--line),var(--line)) calc(var(--side) + 18%) 0/1px 100% no-repeat,
+             linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,
+             linear-gradient(var(--line),var(--line)) calc(100% - var(--side) - 14%) 0/1px 100% no-repeat}
+main,header,footer{position:relative;z-index:1}
+
+/* ---------- cabeçalho ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:50;height:84px;display:flex;align-items:center;padding-left:var(--side);transition:background .3s}
+header.solid{background:rgba(13,12,22,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-family:var(--tech);font-weight:400;font-size:19px;letter-spacing:.28em;text-transform:uppercase}
+.logo b{color:var(--blue-2);font-weight:400}
+.menu{display:flex;gap:44px;margin-left:calc(18% - 20px)}
+.menu a{position:relative;color:var(--fg);opacity:.75;transition:opacity .2s}
+.menu a:hover,.menu a.ativo{opacity:1}
+.menu a::after{content:"";position:absolute;left:50%;bottom:-12px;width:4px;height:4px;background:var(--blue-2);transform:translateX(-50%) scale(0);transition:transform .25s}
+.menu a.ativo::after{transform:translateX(-50%) scale(1)}
+.disp{margin-left:auto;margin-right:28px;display:flex;align-items:center;gap:10px;color:var(--dim)}
+.disp i{width:7px;height:7px;border-radius:50%;background:var(--blue-2);animation:ping 2.4s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(75,75,255,.7)}80%,100%{box-shadow:0 0 0 10px rgba(75,75,255,0)}}
+.quad{width:84px;height:84px;display:grid;place-items:center;background:#000;border:0;cursor:pointer;flex:none}
+.quad span{display:grid;grid-template-columns:repeat(3,3px);gap:5px}
+.quad span i{width:3px;height:3px;background:#fff;transition:background .2s,transform .3s}
+.quad:hover span i{background:var(--blue-2)}
+.quad[aria-expanded="true"] span i{transform:scale(1.4)}
+
+/* menu cheio (abre pelo quadrado) */
+.painel{position:fixed;inset:0;z-index:45;background:rgba(10,9,18,.97);display:flex;flex-direction:column;justify-content:center;padding-left:calc(var(--side) + 18%);
+  opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.painel.on{opacity:1;visibility:visible}
+.painel a{font-family:var(--tech);font-weight:200;font-size:clamp(2.2rem,6vw,4.6rem);line-height:1.25;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:baseline;gap:22px;color:var(--dim);transition:color .2s,padding .3s}
+.painel a small{font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:var(--blue-2)}
+.painel a:hover{color:var(--fg);padding-left:12px}
+
+/* laterais fixas: indicador de seção e redes */
+.lado-esq{position:fixed;left:0;top:50%;transform:translateY(-50%);width:var(--side);z-index:40;display:flex;flex-direction:column;align-items:center;gap:14px}
+.lado-esq a{width:3px;height:3px;background:var(--faint);transition:all .3s}
+.lado-esq a.ativo{width:20px;height:1px;background:var(--blue-2)}
+.lado-dir{position:fixed;right:0;top:50%;transform:translateY(-50%);width:var(--side);z-index:40;display:flex;flex-direction:column;align-items:center;gap:26px}
+.lado-dir a{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim);transition:color .2s}
+.lado-dir a:hover{color:var(--fg)}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100vh;min-height:100svh;position:relative;display:grid;grid-template-columns:calc(var(--side) + 18%) 1fr 1fr var(--side);align-items:center;padding-top:84px}
+.hero-txt{grid-column:2;position:relative;z-index:2;padding-right:20px}
+.bloco{position:absolute;left:0;top:-14px;width:clamp(28px,3.4vw,42px);height:calc(100% + 28px);background:var(--blue);box-shadow:0 0 60px var(--glow);
+  transform:scaleY(0);transform-origin:top;animation:cresce .9s .2s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes cresce{to{transform:none}}
+.titulo-hero{position:relative;padding:0 0 0 clamp(18px,1.8vw,22px)}
+.sobre-t{position:relative;font-family:var(--tech);font-weight:300;font-size:clamp(.95rem,1.6vw,1.35rem);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;opacity:0;animation:entra .8s .7s forwards}
+.nome{position:relative;font-family:var(--tech);font-weight:200;font-size:clamp(3.6rem,9.5vw,8.6rem);line-height:.95;letter-spacing:.1em;text-transform:uppercase}
+.nome span{display:inline-block;opacity:0;transform:translateY(30%);animation:entra .9s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes entra{to{opacity:1;transform:none}}
+.lead{display:flex;gap:18px;margin:46px 0 0 clamp(18px,1.8vw,22px);max-width:440px;color:var(--dim);font-size:13px;line-height:1.75;opacity:0;animation:entra .8s 1.2s forwards}
+.lead::before{content:"";flex:none;width:2px;height:22px;background:var(--fg);margin-top:2px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin:70px 0 0;opacity:0;animation:entra .8s 1.4s forwards}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:170px;height:50px;padding:0 28px;border:1px solid var(--line-2);font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;position:relative;overflow:hidden;transition:border-color .3s;isolation:isolate;cursor:pointer;background:none;color:var(--fg)}
+.btn::before{content:"";position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
+.btn:hover{border-color:var(--blue)}
+.btn:hover::before{transform:scaleX(1);transform-origin:left}
+.btn.cheio{background:var(--blue);border-color:var(--blue);box-shadow:0 10px 40px -10px var(--glow)}
+.btn.cheio::before{background:var(--blue-2)}
+
+/* objeto 3D (globo de pontos) e rótulos técnicos */
+.hero-obj{grid-column:3;position:relative;align-self:stretch;min-height:520px}
+#globo{position:absolute;inset:0;width:100%;height:100%}
+.rot{position:absolute;display:flex;align-items:center;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;opacity:0;animation:entra .7s forwards}
+.rot::before{content:"";width:6px;height:6px;border:1px solid var(--blue-2);border-radius:50%;flex:none}
+.rot::after{content:"";order:1;width:var(--l,60px);height:1px;background:var(--line-2)}
+.rot span{order:2;padding:0 0 6px 10px;border-bottom:1px solid var(--line-2);margin-bottom:-6px}
+.rot.r1{left:54%;top:20%;animation-delay:1.6s;--l:70px}
+.rot.r2{left:10%;top:58%;animation-delay:1.8s;--l:40px;flex-direction:row-reverse}
+.rot.r2 span{order:0;padding:0 10px 6px 0}
+.rot.r3{left:66%;top:44%;animation-delay:2s;--l:50px}
+
+.cards{position:absolute;right:calc(var(--side) * -1);bottom:0;left:-6%;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:2;opacity:0;animation:entra .9s 1.5s forwards}
+.cards div{padding:30px 40px 34px}
+.cards div+div{border-left:1px solid var(--line)}
+.cards h3{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.cards p{font-size:12px;color:var(--dim);line-height:1.7}
+
+/* ---------- SEÇÕES ---------- */
+section.sec{position:relative;padding:clamp(100px,13vw,170px) var(--side)}
+.sec-grid{display:grid;grid-template-columns:18% 1fr}
+.sec-num{font-family:var(--tech);font-weight:200;font-size:13px;letter-spacing:.2em;color:var(--dim);padding-top:14px;text-transform:uppercase}
+.sec-num b{display:block;font-weight:200;font-size:clamp(2.6rem,4vw,3.6rem);line-height:1;color:var(--fg);letter-spacing:.04em}
+.sec-num b::after{content:"";display:block;width:26px;height:2px;background:var(--blue-2);margin:16px 0 12px}
+.sec-corpo{padding-left:clamp(20px,3vw,40px)}
+.eyebrow{color:var(--blue-2);margin-bottom:16px}
+h2{font-family:var(--tech);font-weight:200;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.05;letter-spacing:.06em;text-transform:uppercase;margin-bottom:46px}
+h2 em{font-style:normal;font-weight:400;color:var(--blue-2)}
+.texto{color:var(--dim);max-width:62ch;font-size:15px}
+.texto strong{color:var(--fg);font-weight:500}
+.texto p+p{margin-top:16px}
+
+/* 01 */
+.vagas{display:grid;grid-template-columns:repeat(3,1fr);margin-top:70px;border-top:1px solid var(--line)}
+.vaga{padding:36px 34px 36px 0;position:relative}
+.vaga+.vaga{padding-left:34px;border-left:1px solid var(--line)}
+.vaga .n{font-family:var(--tech);font-weight:200;font-size:13px;letter-spacing:.2em;color:var(--blue-2)}
+.vaga h3{font-family:var(--tech);font-weight:300;font-size:1.3rem;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 10px;line-height:1.25}
+.vaga p{color:var(--dim);font-size:13.5px}
+.vaga::before{content:"";position:absolute;top:-1px;left:0;width:0;height:1px;background:var(--blue-2);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.vaga+.vaga::before{left:34px}
+.vaga:hover::before{width:60px}
+
+/* 02 */
+.pratica{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.item{padding:40px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden;transition:background .4s}
+.item:hover{background:rgba(35,35,255,.06)}
+.item .ic{width:44px;height:44px;border:1px solid var(--line-2);display:grid;place-items:center;margin-bottom:26px;transition:border-color .3s,background .3s}
+.item .ic svg{width:20px;height:20px;stroke:var(--fg)}
+.item:hover .ic{background:var(--blue);border-color:var(--blue)}
+.item h3{font-family:var(--tech);font-weight:300;font-size:1.35rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.item small{display:block;color:var(--blue-2);margin-bottom:16px}
+.item p{color:var(--dim);font-size:13.5px}
+.item .idx{position:absolute;right:30px;top:30px;font-family:var(--tech);font-weight:200;font-size:13px;letter-spacing:.2em;color:var(--faint)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;list-style:none}
+.tags li{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--line-2);color:var(--dim)}
+
+/* 03 */
+.linha{position:relative;border-left:1px solid var(--line-2);margin-left:6px}
+.marco{position:relative;padding:0 0 54px 46px;display:grid;grid-template-columns:200px 1fr;gap:10px 40px}
+.marco::before{content:"";position:absolute;left:-5px;top:8px;width:9px;height:9px;background:var(--bg);border:1px solid var(--blue-2);transform:rotate(45deg);transition:background .3s}
+.marco:hover::before,.marco.atual::before{background:var(--blue-2);box-shadow:0 0 16px var(--glow)}
+.marco .quando{font-family:var(--tech);font-weight:300;font-size:13px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;padding-top:3px}
+.marco h3{font-family:var(--tech);font-weight:300;font-size:1.35rem;letter-spacing:.05em;text-transform:uppercase;line-height:1.25}
+.marco h3 small{display:block;margin-top:6px;color:var(--blue-2)}
+.marco p{grid-column:2;color:var(--dim);font-size:14px;max-width:60ch}
+.objetivo{margin-top:30px;padding:44px 46px;position:relative;background:linear-gradient(110deg,rgba(35,35,255,.22),rgba(35,35,255,.02) 70%);border:1px solid rgba(75,75,255,.3)}
+.objetivo::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;background:var(--blue)}
+.objetivo q{display:block;font-family:var(--tech);font-weight:200;font-size:clamp(1.3rem,2.4vw,1.9rem);line-height:1.35;letter-spacing:.02em}
+.objetivo span{display:block;margin-top:20px;color:var(--dim)}
+
+/* 04 */
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line)}
+.col{padding:38px 34px 20px 0}
+.col+.col{padding-left:34px;border-left:1px solid var(--line)}
+.col h3{color:var(--blue-2);margin-bottom:24px}
+.curso{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.curso b{display:block;font-family:var(--tech);font-weight:300;font-size:1.1rem;letter-spacing:.04em;text-transform:uppercase;line-height:1.3}
+.curso span{color:var(--dim);font-size:13px}
+.curso em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--line-2);padding:3px 8px;display:inline-block;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:12.5px;padding:7px 12px;border:1px solid var(--line-2);color:var(--dim);transition:all .25s}
+.chips span:hover{border-color:var(--blue-2);color:var(--fg)}
+.sub{margin:30px 0 14px;color:var(--dim)}
+.idioma{margin-bottom:24px}
+.idioma div{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.idioma b{font-family:var(--tech);font-weight:300;font-size:1.1rem;letter-spacing:.06em;text-transform:uppercase}
+.idioma em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.idioma i{display:block;height:1px;background:var(--line-2);position:relative}
+.idioma i::after{content:"";position:absolute;left:0;top:-1px;height:3px;width:var(--w);background:var(--blue-2);box-shadow:0 0 12px var(--glow);transform:scaleX(0);transform-origin:left;transition:transform 1.4s .3s cubic-bezier(.22,1,.36,1)}
+.in .idioma i::after{transform:none}
+
+/* 05 */
+.contato{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start}
+.canais{list-style:none;border-top:1px solid var(--line)}
+.canais a{display:grid;grid-template-columns:100px 1fr 20px;gap:20px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);transition:padding .3s}
+.canais a:hover{padding-left:14px}
+.canais small{color:var(--dim)}
+.canais b{font-family:var(--tech);font-weight:300;font-size:1.1rem;letter-spacing:.04em;word-break:break-all}
+.canais i{font-style:normal;color:var(--dim);transition:color .2s,transform .3s}
+.canais a:hover i{color:var(--blue-2);transform:translate(3px,-3px)}
+
+footer{padding:40px var(--side);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--faint)}
+
+/* revelação */
+.rv{transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.rv:not(.in){opacity:0;transform:translateY(30px)}
+
+/* ---------- responsivo ---------- */
+@media(max-width:1100px){
+  .menu{gap:28px;margin-left:40px}
+  .disp{display:none}
+}
+@media(max-width:900px){
+  :root{--side:22px}
+  .grade,.lado-esq,.lado-dir,.menu{display:none}
+  header{height:64px}
+  .quad{margin-left:auto;width:64px;height:64px}
+  .hero{grid-template-columns:var(--side) 1fr var(--side);padding-top:110px;min-height:0}
+  .hero-txt{grid-column:2}
+  .hero-obj{grid-column:1/-1;min-height:440px;margin-top:40px}
+  .cards{left:0;right:0}
+  .cards div{padding:22px var(--side) 26px}
+  .rot.r3{display:none}
+  .ctas{margin-top:44px}
+  .sec-grid{grid-template-columns:1fr}
+  .sec-num{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-top:0}
+  .sec-num b{font-size:2.2rem}.sec-num b::after{display:none}
+  .sec-corpo{padding-left:0}
+  .vagas,.pratica,.form-grid,.contato{grid-template-columns:1fr}
+  .vaga,.vaga+.vaga,.col,.col+.col{padding:30px 0;border-left:0}
+  .vaga+.vaga,.col+.col{border-top:1px solid var(--line)}
+  .vaga+.vaga::before{left:0}
+  .item{padding:30px 24px}
+  .marco{grid-template-columns:1fr;padding-left:30px}
+  .marco p{grid-column:1}
+  .objetivo{padding:30px 26px}
+  .painel{padding-left:var(--side)}
+  .canais a{grid-template-columns:80px 1fr 20px}
+}
+@media(max-width:520px){.ctas .btn{flex:1 1 100%}.cards{grid-template-columns:1fr}.cards div+div{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+  .rv:not(.in){opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="grade" aria-hidden="true"></div>
+
+<header id="header">
+  <a href="#topo" class="logo" aria-label="Rafael Ziroldo, início">R<b>.</b>Ziroldo</a>
+  <nav class="menu cap" aria-label="Seções">
+    <a href="#topo">Início</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#pratica">Na prática</a>
+    <a href="#trajetoria">Trajetória</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <span class="disp cap"><i></i>Aberto a estágio e CLT</span>
+  <button class="quad" id="quad" aria-label="Abrir menu" aria-expanded="false" aria-controls="painel"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+</header>
+
+<nav class="painel" id="painel" aria-label="Menu">
+  <a href="#topo"><small>00</small>Início</a>
+  <a href="#sobre"><small>01</small>Sobre</a>
+  <a href="#pratica"><small>02</small>Na prática</a>
+  <a href="#trajetoria"><small>03</small>Trajetória</a>
+  <a href="#formacao"><small>04</small>Formação</a>
+  <a href="#contato"><small>05</small>Contato</a>
+</nav>
+
+<nav class="lado-esq" aria-label="Indicador de seção">
+  <a href="#topo" aria-label="Início"></a><a href="#sobre" aria-label="Sobre"></a><a href="#pratica" aria-label="Na prática"></a><a href="#trajetoria" aria-label="Trajetória"></a><a href="#formacao" aria-label="Formação"></a><a href="#contato" aria-label="Contato"></a>
+</nav>
+<div class="lado-dir">
+  <a href="https://www.linkedin.com/in/rafael-ziroldo-b05254270/" target="_blank" rel="noopener" aria-label="LinkedIn">In</a>
+  <a href="https://wa.me/5511993348837" target="_blank" rel="noopener" aria-label="WhatsApp">Wa</a>
+  <a href="mailto:ziroldor@gmail.com" aria-label="E-mail">@</a>
+  <a href="arquivos/Rafael-Ziroldo-Curriculo.pdf" target="_blank" rel="noopener" aria-label="Currículo em PDF">CV</a>
+</div>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="topo">
+    <div class="hero-txt">
+      <div class="titulo-hero">
+        <span class="bloco" aria-hidden="true"></span>
+        <p class="sobre-t">Engenharia de Software</p>
+        <h1 class="nome" id="nome" aria-label="Rafael">RAFAEL</h1>
+      </div>
+      <p class="lead">Estudante de Engenharia de Software com experiência em suporte remoto, hardware e redes. Pronto para crescer em desenvolvimento e infraestrutura de TI.</p>
+      <div class="ctas">
+        <a href="#sobre" class="btn">Conhecer</a>
+        <a href="arquivos/Rafael-Ziroldo-Curriculo.pdf" class="btn cheio" target="_blank" rel="noopener">Ver currículo ↗</a>
+      </div>
+    </div>
+
+    <div class="hero-obj" aria-hidden="true">
+      <canvas id="globo"></canvas>
+      <span class="rot r1 cap"><span>Software</span></span>
+      <span class="rot r2 cap"><span>Infraestrutura</span></span>
+      <span class="rot r3 cap"><span>Redes</span></span>
+      <div class="cards">
+        <div><h3>Desenvolvimento</h3><p>C# e lógica de programação na graduação da São Judas.</p></div>
+        <div><h3>Infraestrutura</h3><p>Suporte, hardware e redes na prática, como Jovem Aprendiz de T.I.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 SOBRE ============ -->
+  <section class="sec" id="sobre">
+    <div class="sec-grid">
+      <div class="sec-num rv"><b>01</b>Sobre</div>
+      <div class="sec-corpo">
+        <p class="eyebrow cap rv">Quem sou</p>
+        <h2 class="rv">Começando<br>em <em>TI</em> com o pé direito</h2>
+        <div class="texto rv">
+          <p>Tenho 19 anos e curso <strong>Engenharia de Software na Universidade São Judas Tadeu</strong>. Como Jovem Aprendiz de T.I. no <strong>Grupo Cobrafix</strong>, atendi usuários por suporte remoto, fiz manutenção e troca de hardware e configurei redes no dia a dia da empresa.</p>
+          <p>Gosto de entender como as coisas funcionam por dentro, do cabo ao código. Agora quero <strong>unir a infraestrutura com o desenvolvimento</strong> em uma vaga de estágio ou CLT.</p>
+        </div>
+        <div class="vagas">
+          <div class="vaga rv"><span class="n">/ 01</span><h3>Estágio em desenvolvimento</h3><p>Aplicar lógica de programação e C# em projetos reais, aprendendo com um time experiente.</p></div>
+          <div class="vaga rv"><span class="n">/ 02</span><h3>Suporte &amp; infraestrutura</h3><p>Help desk, suporte N1, manutenção de máquinas e redes: onde já tenho experiência prática.</p></div>
+          <div class="vaga rv"><span class="n">/ 03</span><h3>CLT em TI</h3><p>Vagas de entrada (júnior, assistente ou técnico de TI) com espaço para crescer junto com a empresa.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 NA PRÁTICA ============ -->
+  <section class="sec" id="pratica">
+    <div class="sec-grid">
+      <div class="sec-num rv"><b>02</b>Na prática</div>
+      <div class="sec-corpo">
+        <p class="eyebrow cap rv">O que eu já faço</p>
+        <h2 class="rv">Do <em>hardware</em><br>ao código</h2>
+        <div class="pratica">
+          <div class="item rv">
+            <span class="idx">01</span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg></span>
+            <h3>Suporte remoto</h3><small class="cap">Atendimento ao usuário</small>
+            <p>Atendimento a colaboradores à distância, diagnóstico de problemas e resolução de chamados com clareza e paciência.</p>
+            <ul class="tags"><li>Acesso remoto</li><li>Diagnóstico</li><li>Atendimento</li></ul>
+          </div>
+          <div class="item rv">
+            <span class="idx">02</span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="6" y="6" width="12" height="12"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+            <h3>Hardware</h3><small class="cap">Manutenção de computadores</small>
+            <p>Manutenção preventiva e corretiva e troca de peças, deixando as máquinas prontas para o trabalho.</p>
+            <ul class="tags"><li>Troca de hardware</li><li>Manutenção</li></ul>
+          </div>
+          <div class="item rv">
+            <span class="idx">03</span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="9" y="2" width="6" height="5"/><rect x="2" y="17" width="6" height="5"/><rect x="16" y="17" width="6" height="5"/><path d="M12 7v5M5 17v-5h14v5"/></svg></span>
+            <h3>Redes</h3><small class="cap">Configuração e conectividade</small>
+            <p>Configuração de rede e solução de problemas de conexão no ambiente da empresa.</p>
+            <ul class="tags"><li>Configuração de rede</li><li>Conectividade</li></ul>
+          </div>
+          <div class="item rv">
+            <span class="idx">04</span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
+            <h3>Programação</h3><small class="cap">Em formação</small>
+            <p>Lógica de programação e C# (básico) estudados na graduação em Engenharia de Software, com foco em evoluir para o desenvolvimento.</p>
+            <ul class="tags"><li>C#</li><li>Lógica de programação</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 TRAJETÓRIA ============ -->
+  <section class="sec" id="trajetoria">
+    <div class="sec-grid">
+      <div class="sec-num rv"><b>03</b>Trajetória</div>
+      <div class="sec-corpo">
+        <p class="eyebrow cap rv">Experiência e estudo</p>
+        <h2 class="rv">Sempre <em>evoluindo</em></h2>
+        <div class="linha">
+          <div class="marco atual rv"><span class="quando">Out/2025 — Set/2026</span><h3>Jovem Aprendiz de T.I.<small class="cap">Grupo Cobrafix</small></h3><p>Suporte remoto aos usuários, manutenção de computadores, troca de hardware e configuração de rede. Foi aqui que confirmei que quero seguir carreira em tecnologia.</p></div>
+          <div class="marco rv"><span class="quando">2025 — Atual</span><h3>Engenharia de Software<small class="cap">Universidade São Judas Tadeu</small></h3><p>Graduação em andamento, com base em lógica de programação, desenvolvimento de software e engenharia de sistemas.</p></div>
+          <div class="marco rv"><span class="quando">Fev — Ago/2024</span><h3>Jovem Aprendiz Administrativo<small class="cap">Grupo Correia</small></h3><p>Prospecção de clientes por e-mail e apoio às rotinas administrativas. Desenvolvi organização, responsabilidade e comunicação com clientes.</p></div>
+          <div class="marco rv"><span class="quando">2021 — 2025</span><h3>Inglês Avançado<small class="cap">CNA Idiomas</small></h3><p>Quatro anos de curso, concluído em nível avançado. Uma vantagem na área de TI, onde boa parte da documentação está em inglês.</p></div>
+        </div>
+        <div class="objetivo rv">
+          <q>Quero aplicar o que sei, aprender com quem sabe mais e ajudar a empresa a crescer.</q>
+          <span class="cap">Rafael · Objetivo profissional</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 FORMAÇÃO ============ -->
+  <section class="sec" id="formacao">
+    <div class="sec-grid">
+      <div class="sec-num rv"><b>04</b>Formação</div>
+      <div class="sec-corpo">
+        <p class="eyebrow cap rv">Formação e habilidades</p>
+        <h2 class="rv">Base técnica,<br>base <em>humana</em></h2>
+        <div class="form-grid">
+          <div class="col rv">
+            <h3 class="cap">Formação</h3>
+            <div class="curso"><b>Engenharia de Software</b><span>Universidade São Judas Tadeu · 2025 – atual</span><br><em>Cursando</em></div>
+            <div class="curso"><b>Técnico Administrativo</b><span>Colégio Tecla · 2024</span></div>
+            <div class="curso"><b>Ensino Médio</b><span>Colégio Tecla · 2024</span></div>
+          </div>
+          <div class="col rv">
+            <h3 class="cap">Técnicas</h3>
+            <div class="chips"><span>C# (básico)</span><span>Lógica de programação</span><span>Suporte remoto</span><span>Hardware</span><span>Manutenção de PCs</span><span>Configuração de redes</span><span>Pacote Office</span><span>Rotinas administrativas</span></div>
+            <p class="sub cap">Comportamentais</p>
+            <div class="chips"><span>Resolução de problemas</span><span>Trabalho em equipe</span><span>Comunicação</span><span>Aprendizado rápido</span><span>Organização</span><span>Proatividade</span></div>
+          </div>
+          <div class="col rv">
+            <h3 class="cap">Idiomas</h3>
+            <div class="idioma"><div><b>Português</b><em>Nativo</em></div><i style="--w:100%"></i></div>
+            <div class="idioma"><div><b>Inglês</b><em>Avançado · CNA</em></div><i style="--w:82%"></i></div>
+            <a class="btn" style="margin-top:20px" href="arquivos/Rafael-Ziroldo-Curriculo.pdf" target="_blank" rel="noopener">Baixar currículo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 CONTATO ============ -->
+  <section class="sec" id="contato">
+    <div class="sec-grid">
+      <div class="sec-num rv"><b>05</b>Contato</div>
+      <div class="sec-corpo contato">
+        <div class="rv">
+          <p class="eyebrow cap">Vamos conversar</p>
+          <h2>Tem uma vaga<br>para <em>mim</em>?</h2>
+          <p class="texto" style="margin-bottom:40px">Estou disponível para estágio e vagas CLT em desenvolvimento, suporte ou infraestrutura de TI. Fale comigo pelo canal que preferir.</p>
+          <a class="btn cheio" href="https://wa.me/5511993348837?text=Ol%C3%A1%2C%20Rafael!%20Vi%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20uma%20vaga." target="_blank" rel="noopener">Chamar no WhatsApp ↗</a>
+        </div>
+        <ul class="canais rv" aria-label="Contatos">
+          <li><a href="https://wa.me/5511993348837" target="_blank" rel="noopener"><small class="cap">WhatsApp</small><b>(11) 99334-8837</b><i aria-hidden="true">↗</i></a></li>
+          <li><a href="mailto:ziroldor@gmail.com?subject=Oportunidade%20para%20Rafael%20Ziroldo"><small class="cap">E-mail</small><b>ziroldor@gmail.com</b><i aria-hidden="true">↗</i></a></li>
+          <li><a href="https://www.linkedin.com/in/rafael-ziroldo-b05254270/" target="_blank" rel="noopener"><small class="cap">LinkedIn</small><b>Rafael Ziroldo</b><i aria-hidden="true">↗</i></a></li>
+          <li><a href="arquivos/Rafael-Ziroldo-Curriculo.pdf" target="_blank" rel="noopener"><small class="cap">Currículo</small><b>Baixar PDF</b><i aria-hidden="true">↗</i></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="cap">
+  <span>© <span id="ano"></span> Rafael Correia Ziroldo</span>
+  <span>São Paulo, SP · Engenharia de Software</span>
+</footer>
+
+<script>
+(function(){
+  var reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('ano').textContent = new Date().getFullYear();
+
+  /* nome entrando letra por letra */
+  var nome = document.getElementById('nome'), txt = nome.textContent; nome.textContent = '';
+  txt.split('').forEach(function(l, i){
+    var s = document.createElement('span'); s.setAttribute('aria-hidden', 'true');
+    s.textContent = l; s.style.animationDelay = (0.45 + i * 0.07) + 's'; nome.appendChild(s);
+  });
+
+  /* menu cheio */
+  var quad = document.getElementById('quad'), painel = document.getElementById('painel');
+  function abre(v){ painel.classList.toggle('on', v); quad.setAttribute('aria-expanded', v); quad.setAttribute('aria-label', v ? 'Fechar menu' : 'Abrir menu'); document.body.style.overflow = v ? 'hidden' : ''; }
+  quad.addEventListener('click', function(){ abre(!painel.classList.contains('on')); });
+  painel.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ abre(false); }); });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') abre(false); });
+
+  /* cabeçalho + seção ativa (menu de cima e pontos da esquerda) */
+  var header = document.getElementById('header');
+  var ids = ['topo', 'sobre', 'pratica', 'trajetoria', 'formacao', 'contato'];
+  var secs = ids.map(function(id){ return document.getElementById(id); });
+  function aoRolar(){
+    header.classList.toggle('solid', scrollY > 30);
+    var atual = 0, meio = innerHeight * .4;
+    secs.forEach(function(s, i){ if (s.getBoundingClientRect().top <= meio) atual = i; });
+    document.querySelectorAll('.lado-esq a, .menu a').forEach(function(a){
+      a.classList.toggle('ativo', a.getAttribute('href') === '#' + ids[atual]);
+    });
+  }
+  addEventListener('scroll', aoRolar, {passive:true}); aoRolar();
+
+  /* revelação ao rolar */
+  var alvos = document.querySelectorAll('.rv');
+  if (reduz || !('IntersectionObserver' in window)) alvos.forEach(function(el){ el.classList.add('in'); });
+  else {
+    var obs = new IntersectionObserver(function(ents){
+      ents.forEach(function(ent){
+        if (!ent.isIntersecting) return;
+        var irmaos = [].slice.call(ent.target.parentElement.children);
+        ent.target.style.transitionDelay = Math.min(irmaos.indexOf(ent.target), 5) * 90 + 'ms';
+        ent.target.classList.add('in'); obs.unobserve(ent.target);
+      });
+    }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+    alvos.forEach(function(el){ obs.observe(el); });
+  }
+
+  /* globo de pontos em 3D, que gira e segue o mouse */
+  var cv = document.getElementById('globo'), ctx = cv.getContext('2d');
+  var N = 520, pts = [], W, H, R, dpr = Math.min(devicePixelRatio || 1, 2);
+  for (var i = 0; i < N; i++){
+    var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = i * 2.39996;
+    pts.push([Math.cos(t) * r, y, Math.sin(t) * r]);
+  }
+  function tam(){
+    var b = cv.getBoundingClientRect(); W = b.width; H = b.height;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W, H) * .32;
+    if (reduz) quadro();
+  }
+  var rotY = 0, alvoX = 0, alvoY = 0, mx = 0, my = 0;
+  addEventListener('mousemove', function(e){ alvoX = (e.clientY / innerHeight - .5) * .5; alvoY = (e.clientX / innerWidth - .5) * .8; }, {passive:true});
+  function quadro(){
+    ctx.clearRect(0, 0, W, H);
+    var cx = W * .5, cy = H * .4;
+    mx += (alvoX - mx) * .05; my += (alvoY - my) * .05;
+    if (!reduz) rotY += .0026;
+    var ay = rotY + my, ax = -.35 + mx, sy = Math.sin(ay), cy2 = Math.cos(ay), sx = Math.sin(ax), cx2 = Math.cos(ax);
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
+    g.addColorStop(0, 'rgba(35,35,255,.22)'); g.addColorStop(1, 'rgba(35,35,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.45, R * .32, -.25, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(75,75,255,.25)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.22, R * .5, .5, 0, Math.PI * 2); ctx.stroke();
+    for (var i = 0; i < N; i++){
+      var p = pts[i], x = p[0] * cy2 - p[2] * sy, z = p[0] * sy + p[2] * cy2, y = p[1] * cx2 - z * sx; z = p[1] * sx + z * cx2;
+      var prof = (z + 1) / 2, px = cx + x * R, py = cy + y * R, s = .6 + prof * 1.5;
+      ctx.globalAlpha = .12 + prof * .85;
+      ctx.fillStyle = (i % 23 === 0) ? '#6a6aff' : '#e9e8f5';
+      ctx.fillRect(px - s / 2, py - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+    var a = rotY * 3, ox = Math.cos(a) * R * 1.22, oy = Math.sin(a) * R * .5, ro = .5;
+    ctx.fillStyle = '#4b4bff'; ctx.shadowColor = '#4b4bff'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(cx + ox * Math.cos(ro) - oy * Math.sin(ro), cy + ox * Math.sin(ro) + oy * Math.cos(ro), 3, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    if (!reduz) requestAnimationFrame(quadro);
+  }
+  addEventListener('resize', tam);
+  tam();
+  if (!reduz) quadro();
+})();
+</script>
+</body>
+</html>
